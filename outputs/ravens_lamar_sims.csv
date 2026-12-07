@@ -1,0 +1,5 @@
+n,actual,expected,share_avg_team_at_least_this_good,share_avg_team_this_bad_or_worse,what,qb
+120,79,71.2,0.0793,0.9484,Red zone TDs,Lamar
+43,21,25.1,0.9256,0.1254,Red zone TDs,Backups
+99,70,63.4,0.0955,0.9374,Short-yardage conversions,Lamar
+44,27,28.3,0.7174,0.3988,Short-yardage conversions,Backups
