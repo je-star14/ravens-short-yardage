@@ -84,6 +84,7 @@ The stuff decomposition was refitted as a Bayesian logistic mixed model in Stan 
 - The best estimates match the lme4 fits almost exactly, so the story does not depend on the method.
 - The QB part (fewer stuffs with Lamar) is the only one whose interval stays below zero in both eras.
 - Henry's runner effect at a typical short-yardage snap: +4.3 stuff points in Baltimore (82% chance he is worse than an average back) and -2.8 in Tennessee (20%). Likely, not certain.
+- **Tuning check:** refitted on expected stuffs from the tuned XGBoost model, the QB part is -2.6 (90%: -5.6 to -0.1) in 2019-23 and -1.4 (-2.98 to -0.03) in 2024-26, and the runner part is -5.2 (-11.1 to +0.7) and +1.7 (-2.9 to +6.8). The QB part is still the only one clear of zero in both eras, though only just in 2024-26. The quicker lme4 fit was less steady: its QB part moved from -2.7 to -4.2 and from -1.5 to -2.3.
 
 ![Sources of Ravens stuffs](outputs/fig12_bayes_stuff_sources.png)
 
@@ -148,6 +149,8 @@ Stable across three fold seeds (log-loss SD under 0.001 for every model except t
 - **Logistic:** fast, interpretable, and hard to overfit. It wins here because the signal is weak and mostly additive (distance, field position, box). Choose it when data is small or noisy.
 - **XGBoost / LightGBM:** pick up interactions (box count matters more at the goal line) and handle missing values natively, which matters for 2026 personnel. They gain a little on stuffs and nothing on conversion. LightGBM trains faster but is more sensitive to leaf settings on small data.
 - **Random forest:** overfits badly here (train log loss 0.49 vs 0.62 test) because deep trees memorise noisy binary outcomes. It needs larger leaves to compete. Least suited to this problem.
+
+**Tuning check:** the table uses fixed settings. I later tuned the tree models with game-grouped cross-validation inside the training games, and the findings held. LightGBM became the best model by a hair (log loss 0.6129 on conversion, 0.5736 on stuffs). The Ravens' 3rd/4th-and-short stuff ranks for 2024 / 2025 / 2026 went from 5th / 20th / 29th to 8th / 21st / 29th, and with the goal line included from 3rd / 14th / 29th to 3rd / 12th / 29th. Henry's Ravens conversion over expected went from +0.4 to -0.4 points: about average either way.
 
 Calibration check: the intercept in the mixed model (below) is -0.02 for conversion and +0.05 for stuffs on the log-odds scale, so the expectations are close to unbiased for RB carries. Full calibration tables are in `outputs/calibration_*.csv`. Top features: field position, QB carry, distance, box count.
 
