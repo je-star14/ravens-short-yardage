@@ -6,7 +6,7 @@
 #   win probability, season.
 # Short yardage: every 3rd / 4th and 2 or less snap, run or pass. Outcome = first down or TD.
 #   Expected from down, distance, field position, score, time, win probability, season.
-#   Play type is NOT an input: choosing run vs pass is part of what the offence does.
+#   Play type is NOT an input: choosing run vs pass is part of what the offense does.
 # Expectations are out of fold (folds grouped by game). Teams are compared by the gap between
 # actual and expected, and by how often an average team would do as badly (simulation).
 

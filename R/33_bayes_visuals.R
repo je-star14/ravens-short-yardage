@@ -22,7 +22,7 @@ theme_538w <- function() {
 p <- fread(file.path("outputs", "model2_bayes_pooled.csv"))
 p[, era := fifelse(period == "Ravens 2019-23", names(ERA)[1], names(ERA)[2])]
 labs_part <- c(runner = "Running back", qb = "Quarterback", team_blocking_design = "Team blocking and design",
-               line_on_field = "Linemen on the field", defence = "Opposing defence", luck = "Luck")
+               line_on_field = "Linemen on the field", defense = "Opposing defense", luck = "Luck")
 p[, part_lab := factor(labs_part[part], levels = rev(labs_part))]
 p[, era := factor(era, levels = names(ERA))]
 

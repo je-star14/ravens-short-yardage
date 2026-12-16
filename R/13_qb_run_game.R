@@ -3,7 +3,7 @@
 #   B. League-wide mixed model on every RB designed run, 2016-2026:
 #        RB EPA ~ (1 | QB on the field) + (1 | rusher) + (1 | offense team-season) + (1 | defense team-season)
 #      The QB effect = how much better RB runs go with that QB on the field, after the back,
-#      the team-season (line, scheme, coach) and the defence. Then: is that effect linked to
+#      the team-season (line, scheme, coach) and the defense. Then: is that effect linked to
 #      QB mobility, once QB passing quality is allowed for?
 #   C. Within team-season natural experiment: same line, same backs, same coaches, different
 #      QB (injuries, benchings). Does the RB run game improve when the more mobile QB plays?

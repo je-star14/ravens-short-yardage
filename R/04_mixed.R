@@ -83,7 +83,7 @@ p <- ggplot(conv_ts, aes(x = x, y = 100 * pts, colour = highlight)) +
   geom_pointrange(data = function(d) d[highlight != "Other"], aes(ymin = 100 * lo, ymax = 100 * hi)) +
   scale_colour_manual(values = c(Other = "grey75", `Titans 2016-23` = "#4B92DB", `Ravens 2024-` = "#241773")) +
   labs(title = "Team-season short-yardage effect on RB carries (blocking + scheme)",
-       subtitle = "Mixed model, after the runner and the defence are accounted for. 90% intervals",
+       subtitle = "Mixed model, after the runner and the defense are accounted for. 90% intervals",
        x = "Team-seasons, sorted", y = "Conversion effect (percentage points)", colour = NULL) +
   theme_minimal(base_size = 11) + theme(axis.text.x = element_blank())
 ggsave("outputs/team_season_effects.png", p, width = 9, height = 5, dpi = 150)

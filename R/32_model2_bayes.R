@@ -5,7 +5,7 @@
 #             + (1 + short-yardage | offense team-season) + (1 | defense team-season)
 # Differences from lme4: the spreads (SDs) of every level are estimated with their uncertainty instead
 # of fixed at a single best value, weakly informative priors steady the small groups, and the Ravens
-# blame split (runner, line, team blocking and design, QB, defence, luck) is computed on every
+# blame split (runner, line, team blocking and design, QB, defense, luck) is computed on every
 # posterior draw, so each part gets a best estimate and a 90% interval.
 # Input: data/processed/model2_frame.rds (written by R/16_sy_blame.R)
 # Outputs: outputs/model2_bayes_sds.csv, outputs/model2_bayes_pooled.csv, outputs/model2_bayes_by_season.csv,
@@ -65,7 +65,7 @@ decomp <- function(x) {
   pf <- plogis(eta)
   part <- function(cc) rowSums(pf - plogis(eta - cc))
   draws <- data.table(runner = part(c_runner), line_on_field = part(c_line), team_blocking_design = part(c_team),
-                      qb = part(c_qb), defence = part(c_def), luck = sum(x$stuffed) - rowSums(pf))
+                      qb = part(c_qb), defense = part(c_def), luck = sum(x$stuffed) - rowSums(pf))
   long <- melt(draws, measure.vars = names(draws), variable.name = "part")
   cbind(data.table(runs = nrow(x), stuffs = sum(x$stuffed), expected = round(sum(x$x_stuff), 1)),
         long[, .(est = median(value), lo = quantile(value, 0.05), hi = quantile(value, 0.95)), by = part])

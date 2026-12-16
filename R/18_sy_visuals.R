@@ -50,11 +50,11 @@ ggsave("outputs/fig7_ravens_extra_stuffs_by_season.png", p7, width = 11, height 
 # ---- Chart 8: where the extra stuffs came from ------------------------------------------
 pooled <- fread("outputs/sy34_blame_pooled.csv")
 long <- melt(pooled, id.vars = c("period", "runs", "stuffs", "expected", "extra"),
-             measure.vars = c("runner", "qb", "line_on_field", "team_blocking_design", "defence", "luck"),
+             measure.vars = c("runner", "qb", "line_on_field", "team_blocking_design", "defense", "luck"),
              variable.name = "part", value.name = "stuffs_caused")
-long[, part := factor(part, levels = rev(c("runner", "qb", "line_on_field", "team_blocking_design", "defence", "luck")),
+long[, part := factor(part, levels = rev(c("runner", "qb", "line_on_field", "team_blocking_design", "defense", "luck")),
                       labels = rev(c("Ball carrier", "QB on the field", "Linemen on the field",
-                                     "Rest of blocking + play design", "Defence faced", "Luck / unexplained")))]
+                                     "Rest of blocking + play design", "Defense faced", "Luck / unexplained")))]
 long[, period := factor(period, levels = c("Ravens 2019-23", "Ravens 2024-26"),
                         labels = c(sprintf("2019-23: %d stuffs, %.0f expected (%d runs)", pooled$stuffs[1], pooled$expected[1], pooled$runs[1]),
                                    sprintf("2024-26: %d stuffs, %.0f expected (%d runs)", pooled$stuffs[2], pooled$expected[2], pooled$runs[2])))]

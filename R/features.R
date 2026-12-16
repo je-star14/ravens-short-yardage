@@ -95,7 +95,7 @@ ol_on_field <- function(offense_players, ol_ids) {
 }
 
 #' Sparse design matrix for an adjusted plus-minus style model.
-#' One column per lineman (1 if on the field), per rusher, per defence team-season, and per
+#' One column per lineman (1 if on the field), per rusher, per defense team-season, and per
 #' season (fixed effects). Rows are plays.
 lineman_design <- function(ol_list, rusher, def_season, season) {
   stopifnot(length(ol_list) == length(rusher), length(rusher) == length(def_season))

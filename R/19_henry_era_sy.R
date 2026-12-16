@@ -169,21 +169,21 @@ parts <- function(m, x, sy_slope = TRUE) {
              qb = g("qb_id", x$qb_id, "(Intercept)"),
              line = fe["ol_z"] * x$ol_z,
              team = g("team_season", x$team_season, "(Intercept)") + s * g("team_season", x$team_season, "sy34"),
-             defence = g("def_season", x$def_season, "(Intercept)"),
+             defense = g("def_season", x$def_season, "(Intercept)"),
              base = fe["(Intercept)"] + (if ("sy34" %in% names(fe)) fe["sy34"] * s else 0) + fe["ol_missing"] * x$ol_missing)
 }
 decomp_bin <- function(m, x, y, offset_col, sy_slope = TRUE) {
   pt <- parts(m, x, sy_slope); eta <- x[[offset_col]] + rowSums(pt); pf <- plogis(eta)
   ctb <- function(col) sum(pf - plogis(eta - pt[[col]]))
   data.table(actual = sum(x[[y]]), expected = sum(plogis(x[[offset_col]])),
-             runner = ctb("runner"), qb = ctb("qb"), line = ctb("line"), team = ctb("team"), defence = ctb("defence"),
+             runner = ctb("runner"), qb = ctb("qb"), line = ctb("line"), team = ctb("team"), defense = ctb("defense"),
              luck = sum(x[[y]]) - sum(pf))
 }
 decomp_lin <- function(m, x, y, xcol) {
   pt <- parts(m, x)
   data.table(actual = mean(x[[y]]), expected = mean(x[[xcol]]),
              runner = mean(pt$runner), qb = mean(pt$qb), line = mean(pt$line), team = mean(pt$team),
-             defence = mean(pt$defence), luck = mean(x[[y]] - x[[xcol]] - rowSums(pt)))
+             defense = mean(pt$defense), luck = mean(x[[y]] - x[[xcol]] - rowSums(pt)))
 }
 bsy <- d[posteam == "BAL" & sy34 == 1]
 bs2 <- s2[posteam == "BAL"]
@@ -206,10 +206,10 @@ henry_only <- rbindlist(list(
   decomp_lin(m_yds, bsy[rusher_player_id == henry], "yards", "x_yards_all")[, measure := "Yards per run"]
 ))
 cat("\nMODEL 2 - Ravens 3rd/4th-and-short runs, 2024-26 pooled (", nrow(bsy), "runs). Columns = contribution vs league average:\n")
-print(out_pool[, c("measure", "actual", "expected", "runner", "qb", "line", "team", "defence", "luck")], digits = 2)
-cat("\nBy season:\n"); print(out[, c("measure", "season", "actual", "expected", "runner", "qb", "line", "team", "defence", "luck")][order(measure, season)], digits = 2)
+print(out_pool[, c("measure", "actual", "expected", "runner", "qb", "line", "team", "defense", "luck")], digits = 2)
+cat("\nBy season:\n"); print(out[, c("measure", "season", "actual", "expected", "runner", "qb", "line", "team", "defense", "luck")][order(measure, season)], digits = 2)
 cat("\nHenry's own carries (", nrow(bsy[rusher_player_id == henry]), "runs):\n")
-print(henry_only[, c("measure", "actual", "expected", "runner", "qb", "line", "team", "defence", "luck")], digits = 2)
+print(henry_only[, c("measure", "actual", "expected", "runner", "qb", "line", "team", "defense", "luck")], digits = 2)
 cat("\nLine-rating coefficients (per SD of on-field line rating; stuffs on log-odds, others in EPA / yards):\n")
 print(round(c(stuff = fixef(m_stuff)["ol_z"], conv = fixef(m_conv)["ol_z"], epa = fixef(m_epa)["ol_z"], yards = fixef(m_yds)["ol_z"]), 3))
 

@@ -186,7 +186,7 @@ gt_tab <- gt(tab, groupname_col = "team") |>
              palette = c("#F7F7F7", "#C6DBEF", "#6BAED6", "#2171B5"), na_color = "white") |>
   cols_align("center", columns = -season) |>
   tab_source_note(md(paste(
-    "**Pct** = league percentile among all team-seasons that year. **Effect** = conversion points added by the team's blocking and play design after the runner and defence are accounted for.",
+    "**Pct** = league percentile among all team-seasons that year. **Effect** = conversion points added by the team's blocking and play design after the runner and defense are accounted for.",
     "**Chance line above average**: how likely it is, given the carries we have, that this season's blocking + design really was better than average. 50% = can't tell. Every season here sits between 38% and 72%, so no single season's short-yardage blocking is clearly good or bad.",
     "**On-field linemen**: ridge model of the linemen on the field for each run; 2026 not available yet. **ALY** = adjusted line yards.",
     "**Yards before contact**: team RB yards before first contact per carry (Pro Football Reference via nflverse, from 2018). **ESPN run block rank**: team Run Block Win Rate from NGS tracking (from 2020; ESPN changed the formula in 2026).",

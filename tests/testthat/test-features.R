@@ -57,7 +57,7 @@ test_that("ol_on_field keeps only linemen and handles missing lists", {
   expect_equal(out, list(c("a", "b", "c"), character(0), "b"))
 })
 
-test_that("lineman_design builds one indicator column per lineman, rusher, defence, season", {
+test_that("lineman_design builds one indicator column per lineman, rusher, defense, season", {
   X <- lineman_design(list(c("a", "b"), "b", character(0)),
                       rusher = c("h", "h", "j"), def_season = c("PIT_2024", "CLE_2024", "PIT_2024"),
                       season = c(2024, 2024, 2025))

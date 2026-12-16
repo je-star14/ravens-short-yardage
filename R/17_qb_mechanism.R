@@ -2,17 +2,17 @@
 #
 # Problem with the first version (13_qb_run_game.R): most QBs start every game for one team,
 # so "QB on the field" and "offense team-season" move together. The mixed model then splits
-# credit between them by shrinkage, and great offences (Brees in New Orleans, Goff under
+# credit between them by shrinkage, and great offenses (Brees in New Orleans, Goff under
 # Campbell) hand some team credit to their QB. That is why pocket passers ranked so high.
 #
 # Fix 1  Team-season FIXED effects: every team-season gets its own baseline, so a QB is only
 #        compared with the other QBs who played behind the same line, in the same scheme, that
 #        same season (injuries, benchings). QBs who were never replaced get no separate rating.
 # Fix 2  Mechanisms, each tested within team-season:
-#        (a) Box count: do defences put fewer men in the box against this QB?
+#        (a) Box count: do defenses put fewer men in the box against this QB?
 #        (b) Defensive backs: do they play more DBs (nickel / dime) against this QB?
 #        (c) Mediation: how much of each QB's effect on RB runs disappears once box count and
-#            DBs are held fixed? If it disappears, the QB helps by changing the defence.
+#            DBs are held fixed? If it disappears, the QB helps by changing the defense.
 #        (d) Option threat: a mobile QB should mainly help shotgun / pistol runs (where he can
 #            keep it), not under-centre runs. The QB's shotgun-minus-under-centre effect is
 #            compared with how often he runs.
@@ -92,7 +92,7 @@ print(cmp[qb_name %in% nm][order(-within_effect100), .(qb_name, old_effect100 = 
       qb_runs_per100 = round(qb_runs_per100, 1), pass_epa_per_db = round(pass_epa_per_db, 3))])
 cat("Correlation between-team vs within-team effects:", round(cor(cmp$old_effect100, cmp$within_effect100), 3), "\n")
 
-# (a)/(b) Do defences change against the QB? Box count and DBs, within team-season, same situation.
+# (a)/(b) Do defenses change against the QB? Box count and DBs, within team-season, same situation.
 wb <- w[!is.na(box)]
 mbox <- lmer(box ~ factor(team_season) + factor(down) + pmin(ydstogo, 15) + splines::ns(yardline_100, 3) +
                shotgun + n_te + score_differential + (1 | qb_id) + (1 | def_season), data = wb,

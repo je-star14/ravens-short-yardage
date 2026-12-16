@@ -39,12 +39,12 @@ Henry's carries are the ones falling short: more stuffs and fewer conversions th
 
 ### Model 2: who is responsible?
 - **Data:** all 2024-26 league designed runs on every down (about 40,000), because 113 Ravens snaps are too few on their own. Extra short-yardage terms let each runner and each team's season behave differently on 3rd/4th and short. Conversion is modelled on 3rd/4th-and-short runs only.
-- **The model** (a mixed-effects model, one per measure) splits every run into: the ball carrier, the QB on the field, the linemen on the field (a rating for each lineman learned on odd games and applied to even games, and vice versa), the rest of that team-season's blocking and play design, and the defence faced. Each part is shrunk towards average when its sample is small.
+- **The model** (a mixed-effects model, one per measure) splits every run into: the ball carrier, the QB on the field, the linemen on the field (a rating for each lineman learned on odd games and applied to even games, and vice versa), the rest of that team-season's blocking and play design, and the defense faced. Each part is shrunk towards average when its sample is small.
 - **How the numbers are made:** each Ravens 3rd/4th-and-short run is re-scored with one part switched to league average at a time; the change, added up, is that part's contribution. What the model cannot explain is luck.
 
 Ravens 3rd/4th-and-short runs, 2024-26 (113 runs). Contribution compared with league average:
 
-| Measure | Actual | Avg team | Ball carrier | QB | Linemen on field | Team blocking + design | Defence | Luck |
+| Measure | Actual | Avg team | Ball carrier | QB | Linemen on field | Team blocking + design | Defense | Luck |
 |---|---|---|---|---|---|---|---|---|
 | Stuffs (count) | 29 | 27.0 | +1.6 | -0.1 | -0.1 | -0.1 | 0.0 | -1.3 |
 | Conversions (count) | 81 | 78.2 | -1.3 | +0.2 | +0.8 | 0.0 | -0.1 | +3.1 |
@@ -74,7 +74,7 @@ Ranks are of 32 (1st = best). The picture matches Model 1: very good in 2024, go
 ![Ravens short yardage by season](outputs/fig11_ravens_sy_by_season.png)
 
 ### Model 2 checked with a full Bayesian model (`R/32_model2_bayes.R`, `R/33_bayes_visuals.R`)
-The stuff decomposition was refitted as a Bayesian logistic mixed model in Stan (brms + cmdstanr), on all 135,890 league designed runs 2016-2026 (built by `R/16_sy_blame.R`), with the same parts: runner, QB, linemen on the field, team blocking and design, defence and luck. Unlike lme4, it estimates the spread of every part with its uncertainty and recomputes the split on 800 posterior draws, so each part gets a best estimate and a 90% credible interval. Convergence: max R-hat 1.016.
+The stuff decomposition was refitted as a Bayesian logistic mixed model in Stan (brms + cmdstanr), on all 135,890 league designed runs 2016-2026 (built by `R/16_sy_blame.R`), with the same parts: runner, QB, linemen on the field, team blocking and design, defense and luck. Unlike lme4, it estimates the spread of every part with its uncertainty and recomputes the split on 800 posterior draws, so each part gets a best estimate and a 90% credible interval. Convergence: max R-hat 1.016.
 
 | Ravens 3rd/4th-and-short stuffs, extra v an average team | Runner | QB |
 |---|---|---|
@@ -178,7 +178,7 @@ The team-season term captures blocking plus scheme. The runner term is what the 
 - **Henry at Tennessee** is the top runner stint in the league on both conversion (+2.7 points, after shrinkage) and stuffs (-5.3 points, 90% interval -9.1 to -1.1, the only one clearly away from zero).
 - **Henry at Baltimore** is average: 0.0 on conversion, +0.8 on stuffs.
 - **Team-season (line plus scheme):** Baltimore 2024 is at the 96th percentile, 2025 at the 86th, 2026 at the 18th. Carry-weighted, the Ravens era (+0.7) and Titans era (+0.5) are almost identical.
-- **What matters more?** Runner and team-season vary about equally for conversion (SD 0.11 vs 0.12 log-odds). For stuffs the runner matters about twice as much (0.18 vs 0.08). The defence term shrinks to zero, likely because box count in the expected model already captures most of it.
+- **What matters more?** Runner and team-season vary about equally for conversion (SD 0.11 vs 0.12 log-odds). For stuffs the runner matters about twice as much (0.18 vs 0.08). The defense term shrinks to zero, likely because box count in the expected model already captures most of it.
 
 ![Team-season effects](outputs/team_season_effects.png)
 
@@ -225,7 +225,7 @@ NGS context: Henry's rush yards over expected per carry fell from 1.77 (2024) an
 ### 5. Lineman-level model (`R/06_linemen.R`)
 Team-season effects cannot say which linemen matter. NGS participation lists the players on the field for every snap (2016-2025), so each lineman gets an adjusted plus-minus style effect:
 
-`outcome ~ offset(logit expected) + linemen on the field + rusher + defence team-season + season`
+`outcome ~ offset(logit expected) + linemen on the field + rusher + defense team-season + season`
 
 This is fitted as a ridge logistic regression (`glmnet`, alpha = 0). Ridge shrinks every lineman toward average, more strongly for those with few snaps, and the strength of that shrinkage is chosen by game-grouped cross-validation. Linemen are identified from season rosters (position OL), and plays with fewer than four identified linemen are dropped.
 
@@ -277,7 +277,7 @@ What this adds:
 Sections 1-6 look at designed runs. This asks the team question directly: do the Ravens convert less often than an average team would from the same spots, whatever play they call?
 
 - **Red zone:** every drive reaching the opponent's 20 (18,022 trips, 2016-2026). Outcome: touchdown on the drive. Expected from the first red-zone snap (field position, down, distance, score, time, win probability, season).
-- **Short yardage:** every 3rd / 4th and 2 or less snap, run or pass (18,286 snaps). Outcome: first down or touchdown. Run vs pass is not an input, because choosing the play is part of what the offence does.
+- **Short yardage:** every 3rd / 4th and 2 or less snap, run or pass (18,286 snaps). Outcome: first down or touchdown. Run vs pass is not an input, because choosing the play is part of what the offense does.
 - "Missed vs average" = how many fewer TDs or conversions than an average team would get from the same trips or snaps. "Average team as bad" = the share of 10,000 average-team replays that do as badly or worse.
 
 | Season | Red zone TD rate (expected) | Rank | Missed vs average | Average team as bad | Short yardage conv (expected) | Rank | Missed vs average | Average team as bad |
@@ -310,7 +310,7 @@ By season it is not perfectly clean: in 2025 Henry ran *better* with the backups
 
 `RB EPA ~ (1 | QB on the field) + (1 | rusher) + (1 | offense team-season) + (1 | defense team-season)`
 
-The QB effect is how much better RB runs go with that QB on the field, after the back, the team-season (line, scheme, coach) and the defence. Random effects are shrunk toward average.
+The QB effect is how much better RB runs go with that QB on the field, after the back, the team-season (line, scheme, coach) and the defense. Random effects are shrunk toward average.
 
 - **The QB matters about as much as the running back.** The spread of QB effects (SD 0.025 EPA per carry) is close to the spread for rushers (0.032) and team-seasons (0.030). The effects are repeatable: odd-game vs even-game split-half r = 0.53.
 - **Lamar is 1st** of 87 QBs with 300+ RB carries (+4.6 EPA per 100 RB carries) and **Hurts 2nd** (+4.2). **Josh Allen is only +0.7**, and Justin Fields (the most run-heavy QB here after Lamar) is -0.2.
@@ -323,12 +323,12 @@ The QB effect is how much better RB runs go with that QB on the field, after the
 - A bigger mobility gap between the two QBs does **not** raise RB EPA per carry (+0.07 per 100 carries per extra QB run per 100 plays, p = 0.80), and does **not** change the box count.
 - It does **cut stuffs**: about 0.33 fewer stuffs over expected per 100 RB carries for each extra QB run per 100 plays (p = 0.01). Lamar vs Flacco (a gap of about 14) works out at roughly 4.5 fewer stuffs per 100 carries. Treat this as suggestive, since it is one of three outcomes tested.
 
-**Correction (`R/17_qb_mechanism.R`): design B was mostly measuring the team, not the QB.** Most QBs start every game for one team, so "QB on the field" and "that team's season" move together, and the mixed model splits credit between them by shrinkage. Great offences (Brees under Payton, Goff under Campbell, Brady in New England) passed team credit to their QB. That is why pocket passers ranked so high.
+**Correction (`R/17_qb_mechanism.R`): design B was mostly measuring the team, not the QB.** Most QBs start every game for one team, so "QB on the field" and "that team's season" move together, and the mixed model splits credit between them by shrinkage. Great offenses (Brees under Payton, Goff under Campbell, Brady in New England) passed team credit to their QB. That is why pocket passers ranked so high.
 
 The fix gives every team-season its own fixed baseline, so a QB is compared only with the other QBs who played behind the same line, in the same scheme, that season (194 team-seasons with two or more QBs, 158 QBs, 67,736 RB runs). On that basis:
 
 - **The QB effect on RB EPA per carry is estimated at zero.** The model finds no spread between QBs at all once the team-season is fixed, so the earlier ranking (Lamar 1st, Hurts 2nd, Brady and Brees near the top) does not survive.
-- **Do defences change against the QB?** Within team-season, holding down, distance, field position, personnel and score fixed: better passers face very slightly lighter boxes (0.02 fewer defenders per 0.1 EPA per dropback), and run-heavy QBs face very slightly *heavier* ones (Lamar vs a pocket passer: about 0.06 more defenders). The number of defensive backs does not change. The "defences can't commit against a dangerous passer" effect exists, but it is tiny on RB runs.
+- **Do defenses change against the QB?** Within team-season, holding down, distance, field position, personnel and score fixed: better passers face very slightly lighter boxes (0.02 fewer defenders per 0.1 EPA per dropback), and run-heavy QBs face very slightly *heavier* ones (Lamar vs a pocket passer: about 0.06 more defenders). The number of defensive backs does not change. The "defenses can't commit against a dangerous passer" effect exists, but it is tiny on RB runs.
 - **Option threat:** if a mobile QB helps mainly through keep / give reads, RB runs from shotgun should improve most with him. The opposite shows up: QBs with more designed runs have slightly *worse* shotgun RB runs relative to under-centre runs (Lamar -1.0 EPA per 100 carries). A likely reason: on read plays the QB keeps the good looks and hands off the bad ones, so the value sits in the QB's own carries.
 - **Where mobility does show:** fewer stuffs (design C above, and the QB part of Model 2). That is the one consistent footprint.
 
@@ -347,7 +347,7 @@ The fix gives every team-season its own fixed baseline, so a QB is compared only
 
 - Rerun the lineman model on 2026 once nflverse publishes 2026 participation data, since 2026 is the season that matters most.
 - ESPN Run Block Win Rate at player level, to check the lineman ratings one by one (team level is now in section 6).
-- Run-call predictability in short yardage (`xpass`, `pass_oe`): are defences selling out on obvious Henry runs?
+- Run-call predictability in short yardage (`xpass`, `pass_oe`): are defenses selling out on obvious Henry runs?
 - Formation and personnel splits (under centre vs shotgun, 6 OL / 2+ TE, fullback, motion, play-action), and run gap / direction splits, Titans vs Ravens.
 - Who makes the stop: tackle-for-loss credits by defensive position (DL penetration points to blocking).
 - Henry vs light and heavy boxes, and the EPA and win probability lost on failed carries.

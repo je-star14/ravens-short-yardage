@@ -1,5 +1,5 @@
 # Lineman-level model: adjusted plus-minus for offensive linemen on RB runs.
-# outcome ~ offset(logit expected) + sum(linemen on field) + rusher + defence team-season + season
+# outcome ~ offset(logit expected) + sum(linemen on field) + rusher + defense team-season + season
 # fitted as a ridge logistic regression (glmnet, alpha = 0), lambda chosen by game-grouped CV.
 # Participation data lists the players on the field for 2016-2025, so 2026 is not covered.
 #
@@ -76,7 +76,7 @@ fits <- list(
   B_sy_converted = fit_apm(rb_sy, "converted", "x_converted"),
   C_sy_stuffed = fit_apm(rb_sy, "stuffed", "x_stuffed")
 )
-cat("\nOut-of-sample deviance gain from adding linemen, runners and defences:\n")
+cat("\nOut-of-sample deviance gain from adding linemen, runners and defenses:\n")
 print(sapply(fits, function(f) round(100 * f$cv_gain, 3)))
 
 # Repeatability: refit each half (odd / even weeks) at the full-data lambda, correlate

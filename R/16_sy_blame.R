@@ -1,5 +1,5 @@
 # MODEL 2 - Whose fault? Split the Ravens' extra 3rd/4th-and-short stuffs into the runner, the
-# linemen on the field, the rest of the team's blocking and play design, the QB, the defence,
+# linemen on the field, the rest of the team's blocking and play design, the QB, the defense,
 # and luck.
 #
 # Short-yardage samples are tiny (about 40 Ravens snaps a season), so every effect is learned
@@ -109,7 +109,7 @@ decomp <- function(x) {
   data.table(runs = nrow(x), stuffs = sum(x$stuffed), expected = sum(x$x_stuff),
              extra = sum(x$stuffed) - sum(x$x_stuff),
              runner = part("c_runner"), line_on_field = part("c_line"), team_blocking_design = part("c_team"),
-             qb = part("c_qb"), defence = part("c_def"),
+             qb = part("c_qb"), defense = part("c_def"),
              luck = sum(x$stuffed) - sum(pf))
 }
 bal_sy <- d[posteam == "BAL" & sy34 == 1 & season >= 2019]

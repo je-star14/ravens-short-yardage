@@ -53,7 +53,7 @@ p5 <- ggplot(long, aes(x, effect)) +
   scale_size_area(max_size = 6, guide = "none") +
   scale_x_continuous(expand = expansion(mult = c(0.05, 0.12))) +
   labs(title = "QBs do lift the run game, but passing explains it better than running",
-       subtitle = "Each dot is a QB (300+ RB carries with him on the field, 2016-2026). Up = RB runs gain more EPA with him on the field,\nafter the back, the team-season (line, scheme, coach) and the defence are accounted for. Orange = Jackson, Hurts, Allen",
+       subtitle = "Each dot is a QB (300+ RB carries with him on the field, 2016-2026). Up = RB runs gain more EPA with him on the field,\nafter the back, the team-season (line, scheme, coach) and the defense are accounted for. Orange = Jackson, Hurts, Allen",
        x = NULL, y = "EPA added per 100 RB carries",
        caption = paste("Mixed model on 123,598 RB designed runs. QB effects are shrunk towards average; split-half r = 0.53, so they are repeatable.",
                        "Holding passing fixed, each extra QB run per 100 plays adds about 0.07 EPA per 100 RB carries: a small, unclear effect. Data: nflverse play-by-play.", sep = "\n")) +
@@ -84,7 +84,7 @@ p6 <- ggplot(c6, aes(qb, value, fill = qb)) +
   facet_wrap(~metric, scales = "free_y") +
   scale_y_continuous(expand = expansion(mult = c(0.25, 0.3))) +
   scale_fill_manual(values = c(Lamar = LAMAR, `Backup QBs` = BACKUP), guide = "none") +
-  labs(title = "The Ravens are a different offence without Lamar",
+  labs(title = "The Ravens are a different offense without Lamar",
        subtitle = "Baltimore 2024-26. Lamar started 33 of 46 games (17 of 17, 12 of 17, 4 of 12 in 2026)",
        x = NULL, y = NULL,
        caption = "Red zone and short yardage: all plays, compared with an average team in the same spots (field position, down, distance, score, time).\nHenry: all designed runs; EPA already accounts for down, distance and field position. Data: nflverse play-by-play.") +
