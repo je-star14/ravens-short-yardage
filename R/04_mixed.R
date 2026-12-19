@@ -7,14 +7,15 @@
 # can ask whether he changed, and the TEN / BAL team-seasons are identified partly through
 # the other backs' carries. Random effects shrink small samples toward zero.
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({
   library(data.table)
   library(lme4)
   library(ggplot2)
 })
 
-sy <- readRDS(file.path("data", "processed", "sy_runs.rds"))
-players <- readRDS(file.path("data", "raw", "players.rds"))
+sy <- readRDS(file.path(PROC, "sy_runs.rds"))
+players <- readRDS(file.path(RAW, "players.rds"))
 henry_id <- players[display_name == "Derrick Henry" & position == "RB", gsis_id][1]
 
 rb <- sy[role == "RB"]

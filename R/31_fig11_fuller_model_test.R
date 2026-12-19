@@ -4,18 +4,19 @@
 # always in training. Compared on the same 2024-26 plays by log loss and Brier score.
 # Output: outputs/fig11_model_test_metrics.csv, outputs/fig11_model_test_ravens.csv
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({ library(data.table) })
 source(file.path("R", "features.R"))
 source(file.path("R", "models.R"))
 
-runs <- readRDS(file.path("data", "processed", "runs.rds"))
+runs <- readRDS(file.path(PROC, "runs.rds"))
 d <- prep_model_frame(runs[!is.na(situation)])           # same play set as fig 11 (R/25), all seasons
-d[, goal_line := as.integer(yardline_100 <= 2)]           # as R/25
+d[, goal_line := as.integer(yardline_100 <= SY_GOAL_YARDLINE)]           # as R/25
 feats <- MODEL_FEATURES
 cat("All short-yardage designed runs:", nrow(d), " of which 2024-26:", d[season >= 2024, .N], "\n")
 
 recent <- which(d$season >= 2024)
-folds <- game_folds(d$game_id[recent], k = 5, seed = 1)
+folds <- game_folds(d$game_id[recent], CV_FOLDS, CV_SEED)
 models <- c("base_rate_2024_26", "base_rate_2016_26", "logistic_2024_26", "logistic_2016_26", "xgboost_2016_26")
 
 score <- function(target) {

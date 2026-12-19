@@ -10,6 +10,7 @@
 # Then: is a lineman's effect repeatable (odd vs even weeks)? And how good were the lines in
 # front of Henry, measured by the linemen actually on the field for each of his carries?
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({
   library(data.table)
   library(Matrix)
@@ -19,20 +20,20 @@ suppressPackageStartupMessages({
 source(file.path("R", "features.R"))
 source(file.path("R", "models.R"))
 
-runs <- readRDS(file.path("data", "processed", "runs.rds"))
-sy <- readRDS(file.path("data", "processed", "sy_runs.rds"))
-rosters <- readRDS(file.path("data", "raw", "rosters_2016_2025.rds"))
-players <- readRDS(file.path("data", "raw", "players.rds"))
+runs <- readRDS(file.path(PROC, "runs.rds"))
+sy <- readRDS(file.path(PROC, "sy_runs.rds"))
+rosters <- readRDS(raw_file("rosters", PART_SEASONS))
+players <- readRDS(file.path(RAW, "players.rds"))
 henry_id <- players[display_name == "Derrick Henry" & position == "RB", gsis_id][1]
 ol_ids <- unique(rosters[position == "OL", gsis_id])
 ol_names <- unique(rosters[position == "OL", .(gsis_id, full_name)], by = "gsis_id")
 
 # Expected stuff for every RB run (out of fold, game-grouped), from pre-snap context only.
 rb <- runs[role == "RB" & season <= 2025 & !is.na(offense_players)]
-rb[, goal_line := as.integer(yardline_100 <= 2)]
+rb[, goal_line := as.integer(yardline_100 <= SY_GOAL_YARDLINE)]
 rb[, qb_carry := 0L]
 rb[n_ol < 5, n_ol := NA_integer_]
-folds <- game_folds(rb$game_id, 5, seed = 1)
+folds <- game_folds(rb$game_id, CV_FOLDS, CV_SEED)
 rb[, x_stuffed := NA_real_]
 for (f in 1:5) {
   p <- fit_predict("xgboost", rb[folds != f], rb[folds == f], "stuffed", MODEL_FEATURES)$test
@@ -46,7 +47,7 @@ rb_sy <- merge(rb_sy, runs[, .(game_id, play_id, offense_players)], by = c("game
                all.x = TRUE, suffixes = c(".old", ""))
 rb_sy <- rb_sy[!is.na(offense_players)]
 
-fit_apm <- function(d, target, xcol, lambda = NULL, seed = 1) {
+fit_apm <- function(d, target, xcol, lambda = NULL, seed = CV_SEED) {
   ol <- ol_on_field(d$offense_players, ol_ids)
   keep <- lengths(ol) >= 4
   d <- d[keep]; ol <- ol[keep]
@@ -56,7 +57,7 @@ fit_apm <- function(d, target, xcol, lambda = NULL, seed = 1) {
   pf <- ifelse(grepl("^season:", colnames(X)), 0, 1)
   if (is.null(lambda)) {
     cvf <- cv.glmnet(X, y, family = "binomial", offset = off, alpha = 0, penalty.factor = pf,
-                     foldid = game_folds(d$game_id, 5, seed), type.measure = "deviance")
+                     foldid = game_folds(d$game_id, CV_FOLDS, seed), type.measure = "deviance")
     lambda <- cvf$lambda.min
     # Out-of-sample gain over the offset-only model (largest lambda ~ all effects shrunk to 0).
     gain <- 1 - min(cvf$cvm) / cvf$cvm[1]

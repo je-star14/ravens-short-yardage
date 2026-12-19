@@ -23,6 +23,7 @@
 # Also    Who made the tackle on Ravens stuffs: a defensive lineman (usually a blocker beaten at
 #         the line) or a linebacker / defensive back (often an unblocked or second-level player).
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({
   library(data.table)
   library(Matrix)
@@ -33,23 +34,23 @@ suppressPackageStartupMessages({
 source(file.path("R", "features.R"))
 source(file.path("R", "models.R"))
 
-runs <- readRDS(file.path("data", "processed", "runs.rds"))
-p <- readRDS(file.path("data", "processed", "plays_qb.rds"))
-rosters <- readRDS(file.path("data", "raw", "rosters_2016_2025.rds"))
-players <- readRDS(file.path("data", "raw", "players.rds"))
+runs <- readRDS(file.path(PROC, "runs.rds"))
+p <- readRDS(file.path(PROC, "plays_qb.rds"))
+rosters <- readRDS(raw_file("rosters", PART_SEASONS))
+players <- readRDS(file.path(RAW, "players.rds"))
 henry <- "00-0032764"
 
 d <- merge(runs, p[, .(game_id, play_id, qb_id)], by = c("game_id", "play_id"), all.x = TRUE)
-d[, goal_line := as.integer(yardline_100 <= 2)]
+d[, goal_line := as.integer(yardline_100 <= SY_GOAL_YARDLINE)]
 d[n_ol < 5, n_ol := NA_integer_]
-d[, sy34 := as.integer(down %in% 3:4 & ydstogo <= 2)]
+d[, sy34 := as.integer(down %in% 3:4 & ydstogo <= SY_MAX_TOGO)]
 d[, stint := paste(rusher_player_id, posteam, sep = "_")]
 d[is.na(qb_id), qb_id := "unknown"]
 
 # ---- Step 1: expected stuff, situation only ---------------------------------------------
 feats <- c("down", "ydstogo", "yardline_100", "goal_line", "box", "n_ol", "n_te", "n_rb", "shotgun",
            "score_differential", "game_seconds_remaining", "wp", "xpass", "season")
-folds <- game_folds(d$game_id, 5, seed = 1)
+folds <- game_folds(d$game_id, CV_FOLDS, CV_SEED)
 d[, x_stuff := NA_real_]
 for (f in 1:5) d[folds == f, x_stuff := fit_predict("xgboost", d[folds != f], d[folds == f], "stuffed", feats)$test]
 cat("Designed runs:", nrow(d), "| expected-stuff log loss", round(log_loss(d$stuffed, d$x_stuff), 4),
@@ -67,7 +68,7 @@ for (h in 0:1) {
   X <- lineman_design(tr$ol, tr$rusher_player_id, tr$def_season, tr$season)
   pf <- ifelse(grepl("^season:", colnames(X)), 0, 1)
   cvf <- cv.glmnet(X, tr$stuffed, family = "binomial", offset = tr$off, alpha = 0, penalty.factor = pf,
-                   foldid = game_folds(tr$game_id, 5, 1))
+                   foldid = game_folds(tr$game_id, CV_FOLDS, CV_SEED))
   b <- as.matrix(coef(cvf, s = "lambda.min"))[, 1]
   bol <- b[grepl("^ol:", names(b))]; names(bol) <- sub("^ol:", "", names(bol))
   idx <- which(d$has_ol & d$half != h)
@@ -78,7 +79,7 @@ d[, ol_z := fifelse(is.na(ol_strength), 0, ol_strength / sdo)]   # positive = MO
 d[, ol_missing := as.integer(is.na(ol_strength))]
 cat("Line strength available on", round(mean(!d$ol_missing), 3), "of runs | SD (log-odds)", round(sdo, 3), "\n")
 saveRDS(d[, .(game_id, play_id, season, posteam, rusher_player_id, stuffed, x_stuff, off, sy34, ol_z, ol_missing,
-              stint, qb_id, team_season, def_season)], file.path("data", "processed", "model2_frame.rds"))   # for R/32 (Bayesian refit)
+              stint, qb_id, team_season, def_season)], file.path(PROC, "model2_frame.rds"))   # for R/32 (Bayesian refit)
 
 # ---- Step 3: mixed model -----------------------------------------------------------------
 m <- glmer(stuffed ~ 1 + offset(off) + sy34 + ol_z + ol_missing + (1 + sy34 | stint) + (1 | qb_id) +
@@ -131,7 +132,7 @@ cat("\nHenry runner effect on stuff probability at a typical short-yardage snap 
 print(round(st, 4))
 
 # ---- Who made the stop? ------------------------------------------------------------------
-tk <- rbindlist(lapply(2016:2026, function(s) {
+tk <- rbindlist(lapply(SEASONS, function(s) {
   x <- as.data.table(load_pbp(s))
   x[, .(game_id, play_id, tk1 = fcoalesce(solo_tackle_1_player_id, tackle_with_assist_1_player_id,
                                          assist_tackle_1_player_id, tackle_for_loss_1_player_id))]

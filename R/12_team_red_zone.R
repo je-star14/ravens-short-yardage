@@ -10,14 +10,15 @@
 # Expectations are out of fold (folds grouped by game). Teams are compared by the gap between
 # actual and expected, and by how often an average team would do as badly (simulation).
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages(library(data.table))
 source(file.path("R", "models.R"))
 
-p <- readRDS(file.path("data", "processed", "plays_qb.rds"))
+p <- readRDS(file.path(PROC, "plays_qb.rds"))
 p <- p[(is.na(qb_kneel) | qb_kneel == 0) & (is.na(qb_spike) | qb_spike == 0) &
          (is.na(aborted_play) | aborted_play == 0)]
 
-oof_glm <- function(d, formula, k = 5, seed = 1) {
+oof_glm <- function(d, formula, k = CV_FOLDS, seed = CV_SEED) {
   f <- game_folds(d$game_id, k, seed)
   out <- numeric(nrow(d))
   for (i in seq_len(k)) {
@@ -45,7 +46,7 @@ cat("Red zone trips:", nrow(trips), "| TD rate", round(mean(trips$td), 3),
     round(log_loss(trips$td, rep(mean(trips$td), nrow(trips))), 4), "\n")
 
 # ---- Short yardage, all plays ---------------------------------------------------------
-sy <- p[down %in% 3:4 & ydstogo <= 2]
+sy <- p[down %in% 3:4 & ydstogo <= SY_MAX_TOGO]
 sy[, conv := as.integer((first_down == 1 | touchdown == 1) &
                           (is.na(fumble_lost) | fumble_lost == 0) &
                           (is.na(interception) | interception == 0))]
@@ -101,4 +102,4 @@ fwrite(bal, "outputs/ravens_red_zone_short_yardage.csv")
 fwrite(split_tab, "outputs/ravens_rz_sy_by_qb.csv")
 saveRDS(list(trips = trips[, .(game_id, posteam, season, qb_id, td, x_td)],
              sy = sy[, .(game_id, play_id, posteam, season, qb_id, conv, x_conv, play_type)]),
-        file.path("data", "processed", "rz_sy_team.rds"))
+        file.path(PROC, "rz_sy_team.rds"))

@@ -2,8 +2,9 @@
 # trips and short-yardage snaps 10,000 times with an average team, using each trip's / snap's
 # expected probability from 12_team_red_zone.R.
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages(library(data.table))
-x <- readRDS(file.path("data", "processed", "rz_sy_team.rds"))
+x <- readRDS(file.path(PROC, "rz_sy_team.rds"))
 lamar <- "00-0034796"
 sims <- 10000L
 set.seed(46)

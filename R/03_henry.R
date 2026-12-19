@@ -1,14 +1,15 @@
 # Henry in short yardage: Titans (2016-23) vs Ravens (2024-), raw and against expectation,
 # with game-level bootstrap intervals, plus the Ravens' team-level picture.
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({
   library(data.table)
   library(ggplot2)
   library(nflreadr)
 })
 
-sy <- readRDS(file.path("data", "processed", "sy_runs.rds"))
-players <- readRDS(file.path("data", "raw", "players.rds"))
+sy <- readRDS(file.path(PROC, "sy_runs.rds"))
+players <- readRDS(file.path(RAW, "players.rds"))
 henry_id <- players[display_name == "Derrick Henry" & position == "RB", gsis_id][1]
 cat("Henry gsis id:", henry_id, "\n")
 
