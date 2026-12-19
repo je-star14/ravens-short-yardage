@@ -17,20 +17,21 @@
 #            keep it), not under-centre runs. The QB's shotgun-minus-under-centre effect is
 #            compared with how often he runs.
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({
   library(data.table)
   library(lme4)
   library(nflreadr)
 })
 
-runs <- readRDS(file.path("data", "processed", "runs.rds"))
-p <- readRDS(file.path("data", "processed", "plays_qb.rds"))
-players <- readRDS(file.path("data", "raw", "players.rds"))
+runs <- readRDS(file.path(PROC, "runs.rds"))
+p <- readRDS(file.path(PROC, "plays_qb.rds"))
+players <- readRDS(file.path(RAW, "players.rds"))
 qnames <- players[, .(qb_id = gsis_id, qb_name = display_name)]
 
-dp_cache <- file.path("data", "raw", "participation_defense_2016_2025.rds")
+dp_cache <- raw_file("participation_defense", PART_SEASONS)
 if (!file.exists(dp_cache)) {
-  dp <- rbindlist(lapply(2016:2025, function(s) {
+  dp <- rbindlist(lapply(PART_SEASONS, function(s) {
     x <- as.data.table(load_participation(s))
     keep <- intersect(c("nflverse_game_id", "play_id", "defense_personnel", "defenders_in_box"), names(x))
     x[, ..keep]

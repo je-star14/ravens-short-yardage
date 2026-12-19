@@ -12,12 +12,13 @@
 # Result per team-season: actual stuffs - expected stuffs ("extra stuffs"), rank of 32, and
 # how often an average team would be stuffed this often (10,000 simulated seasons).
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages(library(data.table))
 source(file.path("R", "models.R"))
 
-runs <- readRDS(file.path("data", "processed", "runs.rds"))
-sy <- runs[down %in% 3:4 & ydstogo <= 2]
-sy[, goal_line := as.integer(yardline_100 <= 2)]
+runs <- readRDS(file.path(PROC, "runs.rds"))
+sy <- runs[down %in% 3:4 & ydstogo <= SY_MAX_TOGO]
+sy[, goal_line := as.integer(yardline_100 <= SY_GOAL_YARDLINE)]
 sy[n_ol < 5, n_ol := NA_integer_]
 feats <- c("down", "ydstogo", "yardline_100", "goal_line", "box", "n_ol", "n_te", "n_rb", "shotgun",
            "score_differential", "game_seconds_remaining", "wp", "xpass", "season")
@@ -25,7 +26,7 @@ cat("3rd/4th-and-short designed runs, 2016-2026:", nrow(sy), "\n")
 
 # Compare a logistic baseline with xgboost on identical game-grouped folds; keep the better.
 pick <- function(target) {
-  res <- compare_models(sy, target, feats = feats, models = c("base_rate", "logistic", "xgboost"))
+  res <- compare_models(sy, target, feats = feats, k = CV_FOLDS, seed = CV_SEED, models = c("base_rate", "logistic", "xgboost"))
   print(res$metrics[, .(model, log_loss = round(log_loss, 4), auc = round(auc, 3))])
   best <- res$metrics[model != "base_rate"][which.min(log_loss), model]
   cat("->", target, "uses", best, "\n")
@@ -73,7 +74,7 @@ cat("\nAll teams 2024-26 pooled, extra stuffs per 100 short-yardage runs (1 = fe
 print(lg[rank <= 3 | rank >= 30 | posteam == "BAL"], digits = 3)
 
 # Who carried it for Baltimore?
-players <- readRDS(file.path("data", "raw", "players.rds"))
+players <- readRDS(file.path(RAW, "players.rds"))
 carrier <- sy[posteam == "BAL" & season >= 2019, .(
   runs = .N, stuffs = sum(stuffed), x_stuffs = round(sum(x_stuff), 1), extra = round(sum(stuffed - x_stuff), 1),
   convs = sum(converted), x_convs = round(sum(x_conv), 1)),
@@ -85,4 +86,4 @@ fwrite(team, "outputs/sy34_team_seasons.csv")
 fwrite(bal, "outputs/sy34_ravens_by_season.csv")
 fwrite(carrier, "outputs/sy34_ravens_by_carrier.csv")
 fwrite(lg, "outputs/sy34_league_2024_2026.csv")
-saveRDS(sy, file.path("data", "processed", "sy34_runs.rds"))
+saveRDS(sy, file.path(PROC, "sy34_runs.rds"))

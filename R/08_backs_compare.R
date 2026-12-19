@@ -3,23 +3,24 @@
 # so each carry is compared with its expected stuff rate for that spot (down, distance,
 # field position, box count, personnel, shotgun, score, time, pass likelihood).
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages(library(data.table))
 source(file.path("R", "features.R"))
 source(file.path("R", "models.R"))
 
-runs <- readRDS(file.path("data", "processed", "runs.rds"))
+runs <- readRDS(file.path(PROC, "runs.rds"))
 rb <- runs[role == "RB"]
-rb[, goal_line := as.integer(yardline_100 <= 2)]
+rb[, goal_line := as.integer(yardline_100 <= SY_GOAL_YARDLINE)]
 rb[, qb_carry := 0L]
 rb[n_ol < 5, n_ol := NA_integer_]
-folds <- game_folds(rb$game_id, 5, seed = 1)
+folds <- game_folds(rb$game_id, CV_FOLDS, CV_SEED)
 rb[, x_stuffed := NA_real_]
 for (f in 1:5) {
   rb[folds == f, x_stuffed := fit_predict("xgboost", rb[folds != f], rb[folds == f],
                                           "stuffed", MODEL_FEATURES)$test]
 }
 
-saveRDS(rb[, .(game_id, play_id, x_stuffed)], file.path("data", "processed", "rb_all_xstuff.rds"))
+saveRDS(rb[, .(game_id, play_id, x_stuffed)], file.path(PROC, "rb_all_xstuff.rds"))
 
 henry_id <- "00-0032764"
 b <- rb[posteam == "BAL" & season >= 2024]

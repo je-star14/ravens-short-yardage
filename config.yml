@@ -1,0 +1,23 @@
+# Settings for the whole pipeline. Change a value here, not inside the scripts.
+# Read by R/config.R, which every script sources.
+default:
+  seasons:
+    first: 2016
+    last: 2026                  # play-by-play (2026 is the season in progress)
+    last_participation: 2025    # NGS participation and rosters: no 2026 file yet
+    first_ftn: 2022             # FTN charting starts in 2022
+  short_yardage:
+    max_togo: 2                 # 3rd / 4th down with this many yards or fewer to go
+    goal_yardline: 2            # or any down at the opponent's 2 or closer
+  cv:
+    folds: 5                    # cross-validation folds, grouped by game
+    seed: 1
+  bayes:                        # R/32_model2_bayes.R
+    chains: 4
+    iter: 1000
+    warmup: 500
+    seed: 16
+  paths:
+    raw: data/raw
+    processed: data/processed
+    outputs: outputs

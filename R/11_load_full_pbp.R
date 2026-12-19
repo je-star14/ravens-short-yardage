@@ -2,6 +2,7 @@
 # runs), with passer ids, drive results and the QB on the field.
 # Output: data/raw/pbp_full_2016_2026.rds and data/processed/plays_qb.rds
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({
   library(data.table)
   library(nflreadr)
@@ -15,18 +16,18 @@ cols <- c("game_id", "play_id", "season", "season_type", "week", "posteam", "def
           "score_differential", "game_seconds_remaining", "wp", "xpass", "shotgun", "aborted_play",
           "two_point_attempt", "penalty")
 
-cache <- file.path("data", "raw", "pbp_full_2016_2026.rds")
+cache <- raw_file("pbp_full", SEASONS)
 if (file.exists(cache)) {
   pbp <- readRDS(cache)
 } else {
-  pbp <- rbindlist(lapply(2016:2026, function(s) {
+  pbp <- rbindlist(lapply(SEASONS, function(s) {
     d <- as.data.table(load_pbp(s))
     d[, intersect(cols, names(d)), with = FALSE]
   }), fill = TRUE)
   saveRDS(pbp, cache)
 }
 
-players <- readRDS(file.path("data", "raw", "players.rds"))
+players <- readRDS(file.path(RAW, "players.rds"))
 qb_ids <- players[position == "QB", gsis_id]
 
 # QB on the field for every play: the passer on dropbacks, the ball carrier on QB runs, then
@@ -50,7 +51,7 @@ p <- merge(p, gq[, .(game_id, posteam, game_qb = qb_id)], by = c("game_id", "pos
 p <- merge(p, players[, .(qb_id = gsis_id, qb_name = display_name)], by = "qb_id", all.x = TRUE)
 
 cat("Plays:", nrow(p), "| QB assigned:", round(mean(!is.na(p$qb_id)), 4), "\n")
-saveRDS(p, file.path("data", "processed", "plays_qb.rds"))
+saveRDS(p, file.path(PROC, "plays_qb.rds"))
 
 # Quick check: who played QB for Baltimore, 2024-26?
 print(unique(p[posteam == "BAL" & season >= 2024, .(season, week, game_qb)])[

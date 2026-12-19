@@ -4,13 +4,14 @@
 # and (2) predictive: half A predicts short-yardage conversion over expected in half B.
 # Then: does adjusted line yards add anything once stuff rate is known?
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({
   library(data.table)
   library(ggplot2)
 })
 
-runs <- readRDS(file.path("data", "processed", "runs.rds"))
-sy <- readRDS(file.path("data", "processed", "sy_runs.rds"))
+runs <- readRDS(file.path(PROC, "runs.rds"))
+sy <- readRDS(file.path(PROC, "sy_runs.rds"))
 
 rb_all <- runs[role == "RB"]
 rb_all[, half := fifelse(week %% 2 == 1, "A", "B")]
@@ -50,7 +51,7 @@ cat("R2 stuff only:", round(summary(m0)$r.squared, 4), " | stuff + ALY:", round(
 cat("Correlation stuff rate vs ALY (team-season halves):", round(cor(stack$stuff, stack$aly), 3), "\n")
 
 # Henry's lines: full-season metrics and league percentile, on all RB runs and on non-Henry RB runs.
-players <- readRDS(file.path("data", "raw", "players.rds"))
+players <- readRDS(file.path(RAW, "players.rds"))
 henry_id <- players[display_name == "Derrick Henry" & position == "RB", gsis_id][1]
 full <- rb_all[, .(stuff_rate = mean(stuffed), aly = mean(aly), n = .N), by = .(posteam, season)]
 full[, stuff_pct := frank(-stuff_rate) / .N, by = season]  # higher pct = better (fewer stuffs)

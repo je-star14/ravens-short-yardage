@@ -3,21 +3,22 @@
 # (https://nflsavant.com/about), loaded directly with nflreadr because it is ~6x smaller.
 # Output: data/processed/runs.rds (every regular-season designed run, 2016 onwards).
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({
   library(data.table)
   library(nflreadr)
 })
 source(file.path("R", "features.R"))
 
-raw <- file.path("data", "raw")
-out <- file.path("data", "processed")
+raw <- RAW
+out <- PROC
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
-pbp_cache <- file.path(raw, "pbp_2016_2026.rds")
+pbp_cache <- raw_file("pbp", SEASONS)
 if (file.exists(pbp_cache)) {
   pbp <- readRDS(pbp_cache)
 } else {
-  pbp <- rbindlist(lapply(2016:2026, function(s) {
+  pbp <- rbindlist(lapply(SEASONS, function(s) {
     d <- as.data.table(load_pbp(s))
     cat(s, nrow(d), "plays\n")
     d[, intersect(PBP_COLS, names(d)), with = FALSE]
@@ -25,11 +26,11 @@ if (file.exists(pbp_cache)) {
   saveRDS(pbp, pbp_cache)
 }
 
-part <- readRDS(file.path(raw, "participation_2016_2025.rds"))
-ftn <- readRDS(file.path(raw, "ftn_2022_2026.rds"))
+part <- readRDS(raw_file("participation", PART_SEASONS))
+ftn <- readRDS(raw_file("ftn", FTN_SEASONS))
 players <- readRDS(file.path(raw, "players.rds"))
 
-runs <- build_runs(pbp, part, ftn, players)
+runs <- build_runs(pbp, part, ftn, players, max_togo = SY_MAX_TOGO, goal_yardline = SY_GOAL_YARDLINE)
 
 # Data checks: duplicates, coverage of the joined context.
 stopifnot(!anyDuplicated(runs[, .(game_id, play_id)]))

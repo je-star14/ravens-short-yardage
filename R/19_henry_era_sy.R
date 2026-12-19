@@ -24,6 +24,7 @@
 #   Each Ravens 3rd/4th-and-short run is then re-scored with one part at league average at a
 #   time; the change, summed, is what that part contributed. The rest is luck.
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({
   library(data.table)
   library(xgboost)
@@ -34,24 +35,24 @@ suppressPackageStartupMessages({
 source(file.path("R", "features.R"))
 source(file.path("R", "models.R"))
 
-runs <- readRDS(file.path("data", "processed", "runs.rds"))
-p <- readRDS(file.path("data", "processed", "plays_qb.rds"))
-rosters <- readRDS(file.path("data", "raw", "rosters_2016_2025.rds"))
+runs <- readRDS(file.path(PROC, "runs.rds"))
+p <- readRDS(file.path(PROC, "plays_qb.rds"))
+rosters <- readRDS(raw_file("rosters", PART_SEASONS))
 henry <- "00-0032764"
 
 d <- runs[season >= 2024]
 d <- merge(d, p[, .(game_id, play_id, qb_id)], by = c("game_id", "play_id"), all.x = TRUE)
 d[is.na(qb_id), qb_id := "unknown"]
-d[, goal_line := as.integer(yardline_100 <= 2)]
+d[, goal_line := as.integer(yardline_100 <= SY_GOAL_YARDLINE)]
 d[n_ol < 5, n_ol := NA_integer_]
-d[, sy34 := as.integer(down %in% 3:4 & ydstogo <= 2)]
+d[, sy34 := as.integer(down %in% 3:4 & ydstogo <= SY_MAX_TOGO)]
 d[, stint := paste(rusher_player_id, posteam, sep = "_")]
 d[, yards := pmin(pmax(yards_gained, -10), 30)]   # cap long runs so one breakaway does not dominate
 feats <- c("down", "ydstogo", "yardline_100", "goal_line", "box", "n_ol", "n_te", "n_rb", "shotgun",
            "score_differential", "game_seconds_remaining", "wp", "xpass", "season")
 
 # ---- Expected values, out of fold --------------------------------------------------------
-xgb_reg_oof <- function(dd, target, k = 5, seed = 1) {
+xgb_reg_oof <- function(dd, target, k = CV_FOLDS, seed = CV_SEED) {
   f <- game_folds(dd$game_id, k, seed); out <- numeric(nrow(dd))
   for (i in seq_len(k)) {
     tr <- dd[f != i]; set.seed(seed)
@@ -68,7 +69,7 @@ xgb_reg_oof <- function(dd, target, k = 5, seed = 1) {
 sy <- d[sy34 == 1]
 cat("League 3rd/4th-and-short designed runs, 2024-26:", nrow(sy), "\n")
 pick <- function(target) {
-  res <- compare_models(sy, target, feats = feats, models = c("base_rate", "logistic", "xgboost"))
+  res <- compare_models(sy, target, feats = feats, k = CV_FOLDS, seed = CV_SEED, models = c("base_rate", "logistic", "xgboost"))
   # The simple baseline (rate by situation and yards to go) is allowed to win: with ~3,000 plays
   # the extra pre-snap context can overfit.
   best <- res$metrics[which.min(log_loss), model]
@@ -120,7 +121,7 @@ cat("\nBy ball carrier, 2024-26:\n"); print(by_carrier)
 # ---- MODEL 2: decomposition on four measures ----------------------------------------------
 # Expected values for all 2024-26 designed runs (needed as the baseline in the mixed models).
 d[, x_stuff_all := NA_real_]
-fo <- game_folds(d$game_id, 5, 1)
+fo <- game_folds(d$game_id, CV_FOLDS, CV_SEED)
 for (i in 1:5) d[fo == i, x_stuff_all := fit_predict("xgboost", d[fo != i], d[fo == i], "stuffed", feats)$test]
 d[, x_yards_all := xgb_reg_oof(d, "yards")]
 d[, x_epa_all := xgb_reg_oof(d, "epa")]
@@ -137,7 +138,7 @@ for (h in 0:1) {
   X <- lineman_design(tr$ol, tr$rusher_player_id, tr$def_season, tr$season)
   pf <- ifelse(grepl("^season:", colnames(X)), 0, 1)
   cvf <- cv.glmnet(X, tr$stuffed, family = "binomial", offset = tr$off, alpha = 0, penalty.factor = pf,
-                   foldid = game_folds(tr$game_id, 5, 1))
+                   foldid = game_folds(tr$game_id, CV_FOLDS, CV_SEED))
   b <- as.matrix(coef(cvf, s = "lambda.min"))[, 1]
   bol <- b[grepl("^ol:", names(b))]; names(bol) <- sub("^ol:", "", names(bol))
   idx <- which(d$has_ol & d$half != h)

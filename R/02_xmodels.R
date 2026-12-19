@@ -2,18 +2,19 @@
 # short-yardage designed run, then keep the best model's out-of-fold predictions.
 # Output: data/processed/sy_runs.rds, outputs/model_metrics.csv, outputs/calibration_*.csv
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages(library(data.table))
 source(file.path("R", "models.R"))
 
 dir.create("outputs", showWarnings = FALSE)
-runs <- readRDS(file.path("data", "processed", "runs.rds"))
+runs <- readRDS(file.path(PROC, "runs.rds"))
 sy <- prep_model_frame(runs[!is.na(situation) & role %in% c("RB", "QB", "other")])
 cat("Short-yardage designed runs:", nrow(sy), "\n")
 
 all_metrics <- list()
 for (target in c("converted", "stuffed")) {
   cat("\n== target:", target, "==\n")
-  res <- compare_models(sy, target, seed = 1)
+  res <- compare_models(sy, target, k = CV_FOLDS, seed = CV_SEED)
   print(res$metrics)
   # Stability: the same comparison with two more fold seeds.
   extra <- rbindlist(lapply(2:3, function(s) compare_models(sy, target, seed = s)$metrics[, seed := s]))
@@ -45,4 +46,4 @@ for (target in c("converted", "stuffed")) {
   print(head(imp[, .(Feature, Gain = round(Gain, 3))], 8))
 }
 
-saveRDS(sy, file.path("data", "processed", "sy_runs.rds"))
+saveRDS(sy, file.path(PROC, "sy_runs.rds"))

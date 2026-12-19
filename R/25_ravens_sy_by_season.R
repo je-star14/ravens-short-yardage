@@ -9,6 +9,7 @@
 # Earlier version (simple rates): outputs/*_simple_rates.*
 # Output: outputs/ravens_sy_by_season.csv, outputs/fig11_ravens_sy_by_season.png
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({
   library(data.table)
   library(xgboost)
@@ -18,15 +19,15 @@ suppressPackageStartupMessages({
 source(file.path("R", "features.R"))
 source(file.path("R", "models.R"))
 
-runs <- readRDS(file.path("data", "processed", "runs.rds"))
+runs <- readRDS(file.path(PROC, "runs.rds"))
 all <- prep_model_frame(runs[!is.na(situation)])
-all[, goal_line := as.integer(yardline_100 <= 2)]
+all[, goal_line := as.integer(yardline_100 <= SY_GOAL_YARDLINE)]
 feats <- MODEL_FEATURES
 recent <- which(all$season >= 2024)
 cat("League short-yardage designed runs since 2016:", nrow(all), " scored (2024-26):", length(recent), "
 ")
 
-folds <- game_folds(all$game_id[recent], k = 5, seed = 1)
+folds <- game_folds(all$game_id[recent], CV_FOLDS, CV_SEED)
 oof <- function(model, target) {
   p <- numeric(length(recent))
   for (f in 1:5) {

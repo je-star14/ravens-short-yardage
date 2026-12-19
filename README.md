@@ -359,16 +359,17 @@ The fix gives every team-season its own fixed baseline, so a QB is compared only
 
 ## How to run
 
-R 4.6 with `data.table`, `nflreadr`, `xgboost`, `lightgbm`, `ranger`, `lme4`, `ggplot2`, `testthat`. The Bayesian scripts also need `brms` and `cmdstanr` (with CmdStan, which on Windows needs Rtools). Data is not stored in the repo: `R/fetch_data.R` downloads it from nflverse.
+R 4.6.1. `renv.lock` records the exact version of every package (CRAN, plus `cmdstanr` from the Stan R-universe). The Bayesian scripts also need CmdStan itself (`cmdstanr::install_cmdstan()`; on Windows it needs Rtools). Data is not stored in the repo: `R/fetch_data.R` downloads it from nflverse.
 
 ```
-Rscript R/fetch_data.R      # participation, FTN, players
+Rscript -e "renv::restore()"  # once: installs the exact package versions
+Rscript R/fetch_data.R      # participation, FTN, rosters, players
 Rscript R/01_build.R        # play-by-play -> data/processed/runs.rds
 Rscript R/02_xmodels.R      # model comparison, expected conversion / stuff
 Rscript R/03_henry.R        # Henry Titans vs Ravens
 Rscript R/04_mixed.R        # runner vs team-season mixed model
 Rscript R/05_line.R         # O-line metric validation
-Rscript R/06_linemen.R      # lineman-level ridge model (needs data/raw/rosters_2016_2025.rds)
+Rscript R/06_linemen.R      # lineman-level ridge model
 Rscript R/07_visuals.R      # presentation charts (538 style) and gt_theme_538 table
 Rscript R/08_backs_compare.R  # Henry vs other Ravens backs, against expected
 Rscript R/09_outside_line_metrics.R  # yards before contact (PFR via nflverse) + ESPN run block win rate
@@ -392,6 +393,8 @@ Rscript -e "testthat::test_dir('tests/testthat')"
 ```
 
 Outputs (tables and charts) go to `outputs/`.
+
+**Settings** live in `config.yml`: seasons (play-by-play, participation and FTN), the short-yardage definition, cross-validation folds and seed, the Stan settings and the data and output folders. `R/config.R` reads it and every script that reads data gets its settings from there, so the short-yardage definition is written once. Raw file names carry their seasons, so a changed season range never reuses an old download. Settings that define one comparison (for example the Titans era 2016-23) stay in their script. `tests/testthat/test-config.R` checks the file loads and its values make sense.
 
 ## Licence
 

@@ -1,6 +1,7 @@
 # Presentation graphics: two charts (538 style, ggthemes) and one gt table (gt_theme_538).
 # Run after 03_henry.R, 04_mixed.R, 05_line.R and 06_linemen.R.
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({
   library(data.table)
   library(ggplot2)
@@ -28,8 +29,8 @@ theme_538w <- function() {
           axis.title = element_text(size = 10, colour = MUTED))
 }
 
-sy <- readRDS(file.path("data", "processed", "sy_runs.rds"))
-players <- readRDS(file.path("data", "raw", "players.rds"))
+sy <- readRDS(file.path(PROC, "sy_runs.rds"))
+players <- readRDS(file.path(RAW, "players.rds"))
 henry_id <- players[display_name == "Derrick Henry" & position == "RB", gsis_id][1]
 h <- sy[rusher_player_id == henry_id & posteam %in% c("TEN", "BAL")]
 h[, stint := factor(fifelse(posteam == "TEN", "Titans 2016-23", "Ravens 2024-26"),

@@ -12,19 +12,21 @@
 #          outputs/model2_bayes_henry.csv, outputs/model2_bayes_fit.rds
 # Set PILOT=1 in the environment for a short timing run.
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({ library(data.table); library(brms) })
 options(brms.backend = "cmdstanr")
+if (!requireNamespace("cmdstanr", quietly = TRUE)) stop("cmdstanr is needed: see How to run in the README")
 pilot <- Sys.getenv("PILOT") == "1"
 henry <- "00-0032764"
 
-d <- readRDS(file.path("data", "processed", "model2_frame.rds"))
+d <- readRDS(file.path(PROC, "model2_frame.rds"))
 cat("Designed runs:", nrow(d), "\n")
 
 t0 <- Sys.time()
 fit <- brm(stuffed ~ 1 + offset(off) + sy34 + ol_z + ol_missing + (1 + sy34 | stint) + (1 | qb_id) +
              (1 + sy34 | team_season) + (1 | def_season),
-           data = d, family = bernoulli(), chains = 4, cores = 4, threads = threading(2),
-           iter = if (pilot) 100 else 1000, warmup = if (pilot) 50 else 500, seed = 16,
+           data = d, family = bernoulli(), chains = BAYES$chains, cores = BAYES$chains, threads = threading(2),
+           iter = if (pilot) 100 else BAYES$iter, warmup = if (pilot) 50 else BAYES$warmup, seed = BAYES$seed,
            refresh = if (pilot) 10 else 50,
            prior = c(prior(normal(0, 1), class = Intercept), prior(normal(0, 1), class = b)))
 mins <- as.numeric(difftime(Sys.time(), t0, units = "mins"))

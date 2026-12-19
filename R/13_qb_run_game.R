@@ -8,15 +8,16 @@
 #   C. Within team-season natural experiment: same line, same backs, same coaches, different
 #      QB (injuries, benchings). Does the RB run game improve when the more mobile QB plays?
 
+source(file.path("R", "config.R"))   # seasons, paths and model settings from config.yml
 suppressPackageStartupMessages({
   library(data.table)
   library(lme4)
 })
 
-runs <- readRDS(file.path("data", "processed", "runs.rds"))
-xst <- readRDS(file.path("data", "processed", "rb_all_xstuff.rds"))
-p <- readRDS(file.path("data", "processed", "plays_qb.rds"))
-players <- readRDS(file.path("data", "raw", "players.rds"))
+runs <- readRDS(file.path(PROC, "runs.rds"))
+xst <- readRDS(file.path(PROC, "rb_all_xstuff.rds"))
+p <- readRDS(file.path(PROC, "plays_qb.rds"))
+players <- readRDS(file.path(RAW, "players.rds"))
 qb_name <- players[, .(qb_id = gsis_id, qb_name = display_name)]
 lamar <- "00-0034796"; henry <- "00-0032764"
 
@@ -123,4 +124,4 @@ fwrite(a_tab, "outputs/henry_with_without_lamar.csv")
 fwrite(q, "outputs/qb_run_game_effects.csv")
 fwrite(pairs, "outputs/qb_within_team_pairs.csv")
 fwrite(vc, "outputs/qb_run_game_variance.csv")
-saveRDS(list(fit_mob = fit_mob, fit_c = fit_c, fit_cbox = fit_cbox), file.path("data", "processed", "qb_models.rds"))
+saveRDS(list(fit_mob = fit_mob, fit_c = fit_c, fit_cbox = fit_cbox), file.path(PROC, "qb_models.rds"))
